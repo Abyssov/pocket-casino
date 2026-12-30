@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pocket Casino</title>
+<meta name="claude:search" content="Two casino games for phones in one app with one shared balance of virtual chips: blackjack with five seats, and Purrs and Meows, a cat-themed slot with three bonus wheels and six jackpots. A free prize wheel can be spun every five hours. No real money.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Casino"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#4d0a1d">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:Figtree;font-weight:500;src:url(blackjack/f-latin-500.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:700;src:url(blackjack/f-latin-700.woff2) format('woff2')}
+@font-face{font-family:Chango;src:url(slot/c-latin.woff2) format('woff2')}
+:root{--ink:#2a0c18;--cream:#fff3df;--gold:#ffd34d}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;color-scheme:dark;background:var(--ink);color:var(--cream);font:500 16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:700 14px/1.1 Figtree,system-ui,sans-serif;border:0;color:inherit;cursor:pointer;touch-action:manipulation;background:none}button:disabled{cursor:default}button:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+#app{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;padding-top:env(safe-area-inset-top,0px)}
+#games{position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}iframe.on{visibility:visible}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><main id="games"><iframe id="bj" src="blackjack/index.html" title="Blackjack"></iframe><iframe id="pm" src="slot/index.html" title="Purrs &amp; Meows"></iframe></main>
+<style>
+nav{display:grid;grid-template-columns:1fr 92px 1fr;align-items:end;padding:0 8px env(safe-area-inset-bottom,0px);background:var(--ink);position:relative;z-index:2}
+nav button{height:54px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;opacity:.62}nav [aria-selected=true]{opacity:1;box-shadow:inset 0 3px 0 var(--gold)}nav svg,nav img{width:28px;height:28px;flex:none}
+#luck{opacity:1;flex-direction:column;gap:2px;font-size:13px;height:54px;white-space:nowrap}#luck svg{width:44px;height:44px;margin-top:-16px;border-radius:50%;box-shadow:0 0 0 3px var(--ink);filter:saturate(.35) brightness(.75)}
+#luck.ready{color:var(--gold)}#luck.ready svg{filter:none;box-shadow:0 0 0 3px var(--gold),0 0 18px var(--gold);animation:roll 9s linear infinite}@keyframes roll{to{transform:rotate(1turn)}}
+</style>
+<nav role="tablist"><button role="tab" id="t-bj"><svg viewBox="0 0 28 28" aria-hidden="true"><g stroke="#2a0c18" stroke-width="1.200"><rect x="3" y="5" width="14" height="19" rx="2.500" fill="#fff3df" transform="rotate(-10 10 14)"/><rect x="11" y="4" width="14" height="19" rx="2.500" fill="#fff3df" transform="rotate(8 18 14)"/></g><path d="M18 8c-1 2.500-4 3.500-4 6 0 2 2.300 2.400 3.300 1l-.8 2.500h3l-.8-2.500c1 1.400 3.300 1 3.300-1 0-2.500-3-3.500-4-6z" fill="#2a0c18" transform="rotate(8 18 14)"/></svg>Blackjack</button><button id="luck" aria-label="Free chips wheel"><svg viewBox="-100 -100 200 200" aria-hidden="true"></svg><span></span></button><button role="tab" id="t-pm"><img src="slot/s/ora.webp" alt="">Purrs</button></nav></div>
+<style>
+dialog{width:min(94vw,430px);max-height:92%;overflow:hidden auto;border:2px solid #fff3df33;border-radius:22px;padding:18px;background:#4a1026;color:var(--cream);text-align:center}dialog::backdrop{background:#160509cc}
+h2{margin:0;font:400 24px/1.1 Chango,"Arial Black",sans-serif}
+#disk{position:relative;width:min(100%,43vh,330px);margin:8px auto 0}#disk svg{display:block;width:100%;overflow:visible}
+#pin{position:absolute;left:50%;top:-1%;width:26px;height:34px;margin-left:-13px;background:var(--cream);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 15%}
+#spin{position:absolute;left:50%;top:50%;width:27%;height:27%;padding:0;transform:translate(-50%,-50%);border-radius:50%;background:var(--cream);color:var(--ink);font-size:17px;box-shadow:0 3px 12px #0009}
+#won{font:400 20px/1.2 Chango,sans-serif;margin:10px 0;min-height:26px;color:var(--gold)}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px;margin:0;font-size:15px;text-align:left}dl div{display:flex;justify-content:space-between;border-top:1px solid #fff3;padding-top:4px}dt{font-weight:700}dd{margin:0}
+.x{width:100%;min-height:50px;border-radius:14px;background:#fff2;margin-top:14px;font-size:16px}
+#hello p{margin:10px 0}#hello label{display:block;text-align:left;font-weight:700;font-size:15px}#hello input{width:100%;height:50px;margin-top:6px;border:0;border-radius:14px;padding:0 14px;font:700 18px Figtree,sans-serif;background:var(--cream);color:var(--ink);-webkit-user-select:text;user-select:text}#hello .x{background:var(--gold);color:var(--ink)}
+</style>
+<dialog id="wheel" aria-labelledby="wt"><h2 id="wt">Free chips wheel</h2><div id="disk"><svg viewBox="-116 -116 232 232" aria-hidden="true"></svg><div id="pin"></div><button id="spin">Spin</button></div><p id="won" role="status"></p><dl id="odds"></dl><button class="x" id="wclose">Close</button></dialog>
+<dialog id="hello" aria-labelledby="ht"><h2 id="ht">One balance for both games</h2><p>You start with <b id="have"></b> chips.</p><label>Had more in the old blackjack? Type it here<input id="oldchips" inputmode="numeric" autocomplete="off" placeholder="e.g. 350000"></label><button class="x" id="hgo">Play</button></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),fmt=n=>n.toLocaleString('en-US'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,rnd=n=>Math.floor(Math.random()*n);
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+// ---- společné konto
+const START=200000,old=get('purrs1'),oldBj=get('blackjack2');let W=get('casino1');const first=!W;
+if(first)W={v:1,bank:Math.max(START,old?.bank||0,(oldBj?.bank||0)+(oldBj?.seats||[]).reduce((a,s)=>a+s.bet.reduce((x,c)=>x+c,0),0)),spinAt:oldBj?.spinAt||0,tab:'pm'};
+const save=()=>{try{localStorage.setItem('casino1',JSON.stringify(W))}catch{}};if(!first)save();
+const F={bj:$('bj'),pm:$('pm')},ready={};let offText='Saving the game for offline play…';
+const send=(g,m)=>F[g].contentWindow.postMessage(m,'*');
+const add=(d,from)=>{for(const g in F)if(g!==from&&ready[g])send(g,{t:'add',d})};
+const hi=g=>{send(g,{t:'init',bank:W.bank});send(g,{t:'show',on:W.tab===g});send(g,{t:'off',text:offText})};let started=!first;
+addEventListener('message',e=>{const g=Object.keys(F).find(k=>F[k].contentWindow===e.source);if(!g||!e.data)return;
+  if(e.data.t==='ready'){ready[g]=true;if(started)hi(g)}
+  if(e.data.t==='delta'&&Number.isFinite(e.data.d)){W.bank+=e.data.d;save();add(e.data.d,g)}});
+const tab=t=>{W.tab=t;if(started)save();for(const g in F){F[g].classList.toggle('on',g===t);$('t-'+g).setAttribute('aria-selected',g===t);if(ready[g]&&started)send(g,{t:'show',on:g===t})}document.querySelector('meta[name=theme-color]').content=t==='bj'?'#4d0a1d':'#ff8f6b'};
+$('t-bj').onclick=()=>tab('bj');$('t-pm').onclick=()=>tab('pm');tab(W.tab);
+if(first){$('have').textContent=fmt(W.bank);const go=()=>{if(started)return;const n=+$('oldchips').value.replace(/\D/g,'');if(n>W.bank&&n<1e12)W.bank=n;started=true;save();for(const g in F)if(ready[g])hi(g)};$('hello').addEventListener('close',go);$('hgo').onclick=()=>$('hello').close();$('hello').showModal();$('hgo').focus()}
+// ---- kolo: plocha výseče = skutečná šance
+const REST=5*36e5,ODDS=[[1e7,.5,'#ffd34d'],[5e6,1,'#ff5a8a'],[1e6,2.5,'#58d6ff'],[5e5,30,'#a3195b'],[3e5,28,'#157a78'],[2e5,38,'#3b2a63']],lab=v=>v>=1e6?v/1e6+'M':v/1e3+'K';
+const SL=(()=>{const o=[];let a=0;const put=(i,n=1)=>{const[v,p,c]=ODDS[i],w=p/n*3.6;o.push({v,c,a,w});a+=w};put(0);[5,3,4,5].forEach(i=>put(i,4));put(2);[3,4,5,3].forEach(i=>put(i,4));put(1);[4,5,3,4].forEach(i=>put(i,4));return o})();
+const wheelSvg=full=>{const P=(d,q)=>`${(q*Math.sin(d*Math.PI/180)).toFixed(3)} ${(-q*Math.cos(d*Math.PI/180)).toFixed(3)}`;return`<g class="rot"><circle r="${full?104:100}" fill="#fff3df"/>${SL.map(x=>`<path d="M0 0L${P(x.a,98)}A98 98 0 0 1 ${P(x.a+x.w,98)}Z" fill="${x.c}" ${x.w>10?'stroke="#fff3df" stroke-width=".8"':''}/>`).join('')}${full?SL.map(x=>`<g transform="rotate(${x.a+x.w/2})">${x.w>10?`<text y="-72" text-anchor="middle" fill="#fff" font-family="Figtree" font-weight="700" font-size="11.500">${lab(x.v)}</text>`:`<path d="M-9-116h18v9l-9 7-9-7z" fill="${x.c}"/><text y="-108" text-anchor="middle" fill="#2a0c18" font-family="Figtree" font-weight="700" font-size="7.500">${lab(x.v)}</text>`}</g>`).join(''):''}</g>`};
+let ac;const tone=(f,d=.05,v=.06,ty='square',t=0)=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),T=ac.currentTime+t;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(g).connect(ac.destination);o.start(T);o.stop(T+d)};
+let spinning=false,ang=0;const left=()=>Math.min(REST,Math.max(0,W.spinAt+REST-Date.now()));
+const clock=()=>{const t=left(),x=Math.ceil(t/1000),h=Math.floor(x/3600),m=Math.floor(x%3600/60),z=n=>String(n).padStart(2,'0');$('luck').classList.toggle('ready',!t&&!spinning);$('luck').lastChild.textContent=t?(h?`${h}h ${z(m)}m`:`${m}:${z(x%60)}`):'Free spin';$('spin').disabled=!!t||spinning;$('spin').textContent=spinning?'…':t?`${h}:${z(m)}:${z(x%60)}`:'Spin';$('spin').style.fontSize=t?'14px':''};
+$('luck').firstChild.innerHTML=wheelSvg(false);$('disk').firstChild.innerHTML=wheelSvg(true);$('odds').innerHTML=ODDS.map(([v,p])=>`<div><dt>${fmt(v)}</dt><dd>${p}%</dd></div>`).join('');
+$('luck').onclick=()=>{if(!spinning)$('won').textContent=left()?'Next spin when the timer ends':'Your free spin is ready';clock();$('wheel').showModal()};$('wclose').onclick=()=>$('wheel').close();
+$('wheel').addEventListener('click',e=>{if(e.target!==$('wheel'))return;const b=$('wheel').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('wheel').close()});
+const rain=n=>{if(calm)return;const P=['yarn','fish','h4','yarn3','wild','ora'];for(let i=0;i<n;i++){const e=new Image(),z=28+rnd(26),x=rnd(innerWidth);e.src=`slot/s/${P[rnd(6)]}.webp`;e.style.cssText=`position:fixed;left:0;top:0;width:${z}px;height:${z}px;pointer-events:none;z-index:5`;$('wheel').append(e);e.animate([{transform:`translate(${x}px,-60px)`},{transform:`translate(${x+rnd(80)-40}px,${innerHeight+60}px) rotate(${rnd(720)-360}deg)`}],{duration:1300+rnd(1500),delay:rnd(n*14),easing:'cubic-bezier(.4,0,.9,.7)',fill:'both'}).onfinish=()=>e.remove()}};
+$('spin').onclick=()=>{if(spinning||left())return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+  const u=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*360,x=SL.find(q=>u<q.a+q.w)||SL[SL.length-1],hit=Math.min(x.a+x.w*.92,Math.max(x.a+x.w*.08,u));
+  // výhra se připíše a uloží hned, hry se ji dozví až po dotočení
+  W.spinAt=Date.now();W.bank+=x.v;save();spinning=true;$('won').textContent='';clock();
+  const from=ang%360,to=360*8-hit,rot=$('disk').querySelector('.rot'),T=calm?1:7200,t0=performance.now();let peg=0;
+  const step=now=>{const k=Math.min(1,Math.max(0,(now-t0)/T)),a=from+(to-from)*(1-(1-k)**4);rot.setAttribute('transform',`rotate(${a})`);const p=Math.floor(a/15);if(p!==peg){peg=p;if($('wheel').open)tone(1100,.025);if(!calm)$('pin').animate([{transform:'rotate(-16deg)'},{transform:'none'}],110)}
+    if(k<1)return requestAnimationFrame(step);ang=a;spinning=false;$('won').textContent=`You won ${fmt(x.v)} chips!`;clock();add(x.v);[523,659,784,1047,1319,1568].slice(0,x.v>=1e6?6:3).forEach((f,i)=>tone(f,.25,.1,'triangle',i*.11));if($('wheel').open)rain(x.v>=1e6?90:28)};requestAnimationFrame(step)};
+setInterval(clock,1000);clock();
+// ---- offline
+const say=t=>{offText=t;if(ready.bj&&started)send('bj',{t:'off',text:t})},no=()=>say('Offline play turns on once the game runs from its own https address.');
+if(!window.claude&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>say('The game is saved on your phone and works without internet.')).catch(no);else no();
+}
+</script>
+</body>
+</html>
