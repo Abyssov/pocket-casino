@@ -1,6 +1,6 @@
 // Při změně hry zvyš číslo verze, telefon si pak stáhne novou.
-const V='casino-v2';
+const V='casino-v3';
 const FILES=["./", "blackjack/f-latin-500.woff2", "blackjack/f-latin-700.woff2", "blackjack/f-latin-ext-500.woff2", "blackjack/f-latin-ext-700.woff2", "blackjack/index.html", "blackjack/r-latin-ext.woff2", "blackjack/r-latin.woff2", "icon-180.png", "icon-512.png", "index.html", "manifest.webmanifest", "slot/art.js", "slot/c-latin.woff2", "slot/engine.js", "slot/f-latin-500.woff2", "slot/f-latin-700.woff2", "slot/index.html", "slot/s/10.webp", "slot/s/9.webp", "slot/s/A.webp", "slot/s/J.webp", "slot/s/K.webp", "slot/s/Q.webp", "slot/s/bed.webp", "slot/s/bone.webp", "slot/s/fish.webp", "slot/s/gry.webp", "slot/s/h1.webp", "slot/s/h2.webp", "slot/s/h3.webp", "slot/s/h4.webp", "slot/s/mouse.webp", "slot/s/mouseD.webp", "slot/s/mouseG.webp", "slot/s/ora.webp", "slot/s/whi.webp", "slot/s/wild.webp", "slot/s/yarn.webp", "slot/s/yarn2.webp", "slot/s/yarn3.webp"];
-self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&/^(casino|blackjack)-/.test(x)).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method==='GET')e.respondWith(caches.open(V).then(c=>c.match(e.request,{ignoreSearch:true})).then(r=>r||fetch(e.request)))});
