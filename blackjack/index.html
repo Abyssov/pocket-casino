@@ -35,12 +35,12 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 header{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top,0px)) 16px 4px}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 header p{margin:0;flex:1;font:400 28px/1 Rosarivo,Georgia,serif;font-variant-numeric:tabular-nums}
-header small{display:block;font:500 13px/1.3 Figtree,sans-serif;opacity:.8}
+header .ver{font-size:14px;margin-left:10px;white-space:nowrap}header small{display:block;font:500 13px/1.3 Figtree,sans-serif;opacity:.8}
 header button{padding:0 14px;background:#0003;font-size:14px}
 header button[aria-pressed=true]{background:var(--mint);color:var(--ink)}
 #swap{width:44px;padding:0;border-radius:50%;border:2px solid #fff6e6aa;background:linear-gradient(135deg,#96203f 50%,#17805a 50%)}
 </style>
-<header><h1>Blackjack</h1><p><small>Chips</small><span id="bank"></span></p>
+<header><h1>Blackjack</h1><p><small>Chips<span class="ver">Version 4</span></small><span id="bank"></span></p>
 <button id="swap" aria-label="Switch table color"></button><button id="hint" aria-pressed="false">Hint</button><button id="info">More</button></header>
 <style>
 #stage{position:relative;overflow:hidden}
@@ -68,8 +68,9 @@ header button[aria-pressed=true]{background:var(--mint);color:var(--ink)}
 #shoe{background:linear-gradient(100deg,#2b1a14,#54362a);box-shadow:0 5px 12px #0007}
 #shoe::before{content:"";position:absolute;inset:14% 16% 26%;border-radius:3px;border:3px solid var(--cream);background:repeating-linear-gradient(45deg,#1f6b62 0 4px,#a9ecd0 4px 5px)}
 #trash{border:2px solid #fff6e633}
-.ask{position:absolute;left:0;top:0;z-index:930;min-height:0;width:28px;height:28px;padding:0;border-radius:99px;background:var(--cream);color:var(--ink);border:2px solid var(--ink);font-size:16px;line-height:1;box-shadow:0 2px 6px #0007;transition:transform var(--t) cubic-bezier(.22,.8,.28,1);white-space:nowrap}
-.ask::after{content:"";position:absolute;inset:-9px}.ask.told{width:auto;padding:0 9px;background:var(--mint);font-size:14px}.ask.told.sm{font-size:12px;padding:0 6px}
+.ask{position:absolute;left:0;top:0;z-index:930;min-height:0;width:31px;height:31px;padding:0;border-radius:99px;background:var(--cream);color:var(--ink);border:2px solid var(--ink);font-size:17.6px;line-height:1;box-shadow:0 2px 6px #0007;transition:transform var(--t) cubic-bezier(.22,.8,.28,1);white-space:nowrap}
+.ask::after{content:"";position:absolute;inset:-7px}.ask.told{width:auto;padding:0 9px;background:var(--mint);font-size:14px}
+.lab.tell{background:var(--cream);color:var(--ink);white-space:pre;text-align:center;line-height:18px;border-radius:14px}.lab.tell.on{background:var(--mint)}
 #msg{position:absolute;left:0;right:0;margin:0;text-align:center;font:400 22px/28px Rosarivo,Georgia,serif;z-index:950;pointer-events:none;text-shadow:0 1px 5px #0009}
 </style>
 <main id="stage"><svg id="print" aria-hidden="true"></svg><div id="trash"></div><div id="shoe"></div><div id="spots"></div><div id="cards"></div><div id="tips"></div><p id="msg" role="status"></p></main>
@@ -120,7 +121,7 @@ dialog button{width:100%;background:#00000014}
 <li>Tap the ? on a hand to see the correct play for it. It follows basic strategy for these rules.</li>
 <li>To take a bet back, drag it off its spot.</li>
 <li>Chips are for play only, no real money.</li></ul>
-<p id="ver">Version 3</p><p id="off">Saving the game for offline play…</p><button id="reset"></button><button id="close">Save and close</button></dialog>
+<p id="off">Saving the game for offline play…</p><button id="reset"></button><button id="close">Save and close</button></dialog>
 <script>
 {
 const $=i=>document.getElementById(i),fmt=n=>n.toLocaleString('en-US');
@@ -209,13 +210,16 @@ const label=(k,x,y,txt,cls,used)=>{let e=labs.get(k);const n=!e;if(n){e=document
 // ---- otazník u ruky: po ťuknutí ukáže správný tah, dokud se karty v ruce nezmění
 const asks=new Map(),told=new Map(),WORD={H:'Hit',S:'Stand',D:'Double',P:'Split'};
 const play4=(q,h)=>{const two=h.c.length===2,m=S.bank>=h.bet;return best(h.c,val(S.dealer[0]),two&&m&&!h.ace,two&&m&&q.hands.length<MAXH&&val(h.c[0])===val(h.c[1]))};
-const askAt=(q,h,x,y,sm,used)=>{if(S.phase!=='play'||h.done||total(h.c).t>=21||h.c.some(c=>!vis.has(c)))return;
-  const i=S.seats.indexOf(q),j=q.hands.indexOf(h);if(i<S.seat||i===S.seat&&j<S.act)return;
-  const two=h.c.length===2;if(h.ace&&!(two&&val(h.c[1])===1&&q.hands.length<MAXH&&S.bank>=h.bet))return;
-  let e=asks.get(h.id);const n=!e;if(n){e=document.createElement('button');e.onclick=()=>{told.set(h.id,h.c.join());beep(720,.08);layout()};asks.set(h.id,e);$('tips').append(e);e.style.transition='none'}
-  used.add(h.id);const on=told.get(h.id)===h.c.join(),t=on?(h.ace?'Split':WORD[play4(q,h)]):'?';e.className='ask'+(on?' told':'')+(sm?' sm':'');if(e.textContent!==t)e.textContent=t;
-  e.setAttribute('aria-label',`Seat ${i+1}${q.hands.length>1?', hand '+(j+1):''}: ${on?'correct play is '+t:'show the correct play'}`);
-  const w=e.offsetWidth;e.style.transform=`translate(${Math.max(2,Math.min(G.W-w-2,x-w/2))}px,${y-28}px)`;if(n){e.offsetWidth;e.style.transition=''}};
+// '' = ruka na radu nečeká, '?' = zatím schované, jinak slovo se správným tahem
+const tell=(q,h)=>{if(S.phase!=='play'||h.done||total(h.c).t>=21||h.c.some(c=>!vis.has(c)))return'';
+  const i=S.seats.indexOf(q),j=q.hands.indexOf(h);if(i<S.seat||i===S.seat&&j<S.act)return'';
+  if(h.ace&&!(h.c.length===2&&val(h.c[1])===1&&q.hands.length<MAXH&&S.bank>=h.bet))return'';
+  return told.get(h.id)!==h.c.join()?'?':h.ace?'Split':WORD[play4(q,h)]};
+// tlačítko napravo od karet, y je střed karty
+const askAt=(q,h,t,x,y,used)=>{let e=asks.get(h.id);const n=!e;if(n){e=document.createElement('button');e.onclick=()=>{told.set(h.id,h.c.join());beep(720,.08);layout()};asks.set(h.id,e);$('tips').append(e);e.style.transition='none'}
+  used.add(h.id);const i=S.seats.indexOf(q),on=t!=='?';e.className='ask'+(on?' told':'');if(e.textContent!==t)e.textContent=t;
+  e.setAttribute('aria-label',`Seat ${i+1}${q.hands.length>1?', hand '+(q.hands.indexOf(h)+1):''}: ${on?'correct play is '+t:'show the correct play'}`);
+  e.style.transform=`translate(${Math.min(G.W-e.offsetWidth-1,x)}px,${y-15.5}px)`;if(n){e.offsetWidth;e.style.transition=''}};
 const sumTxt=cs=>{const x=total(cs);return x.soft&&x.t<21?`${x.t-10}/${x.t}`:''+x.t};
 const signed=(n,f=short)=>n>0?'+'+f(n):n<0?'−'+f(-n):'0';
 const layout=()=>{
@@ -228,21 +232,21 @@ const layout=()=>{
   S.seats.forEach((q,i)=>{const n=q.hands.length;if(!n)return;
     const big=i===focus;
     if(big){
-      const top=154*u,bot=(solo?Hh-(74+[20,5,0,5,20][i]+32)*u:Hh-(74+20+30+54+24)*u)-24,room=bot-top;
-      const pitch=(W-12)/n,maxw=[0,96,84,68,56,50][n]*u,w=Math.min(maxw,room*.8/1.417,pitch-8),h=w*1.417;
+      const top=154*u,bot=(solo?Hh-(74+[20,5,0,5,20][i]+32)*u:Hh-(74+20+30+54+24)*u-16)-24-(n>2?18:0),room=bot-top;
+      const pitch=(W-12)/n,rsv=n===1?0:n===2?74:35,aw=n===1?pitch-164:pitch-6-rsv,maxw=[0,96,84,68,56,50][n]*u,w=Math.min(maxw,room*.8/1.417,n>2?aw-4:aw-8),h=w*1.417;
       q.hands.forEach((hd,j)=>{const cs=hd.c.filter(c=>vis.has(c)),k=cs.length;if(!k)return;const on=S.phase==='play'&&j===S.act&&i===S.seat;
-        const fx=k>1?Math.min(w*.36,(pitch-8-w)/(k-1)):0,fy=k>1?Math.min(n>2?w*.44:w*.1,Math.max(0,(room-h)/(k-1))):0;
-        const cx=6+pitch*(j+.5),bx=cx-(w+fx*(k-1))/2,by=top+(room-h-fy*(k-1))/(solo?2:1.3)-(on&&n>1?5*u:0);
+        const fx=k>1?Math.min(w*.36,Math.max(0,aw-w)/(k-1)):0,fy=k>1?Math.min(n>2?w*.44:w*.1,Math.max(0,(room-h)/(k-1))):0;
+        const cx=6+pitch*(j+.5)-rsv/2,bx=cx-(w+fx*(k-1))/2,by=top+(room-h-fy*(k-1))/(solo?2:1.3)-(on&&n>1?5*u:0);
         cs.forEach((c,m)=>put(c,bx+fx*m,by+fy*m,w,100+j*20+m,true));
         const t=hd.net!=null?`${sumTxt(cs)} · ${hd.net?signed(hd.net):'push'}`:isBJ(cs)&&!hd.sp?'Blackjack':n>1&&n<5?`${sumTxt(cs)} · ${short(hd.bet)}`:sumTxt(cs);
-        label('h'+hd.id,cx,by+h+fy*(k-1)+4,n===5&&hd.net!=null?(hd.net?signed(hd.net):'push'):t,(on?'on':'')+(hd.net>0?' win':hd.net<0?' lose':''),used);askAt(q,hd,cx,by+h+fy*(k-1)-5,false,asked)})
+        const tl=tell(q,hd),merged=n>2&&tl.length>1;label('h'+hd.id,cx,by+h+fy*(k-1)+4,(n===5&&hd.net!=null?(hd.net?signed(hd.net):'push'):t)+(merged?'\n'+tl:''),(on?'on':'')+(merged?' tell':'')+(hd.net>0?' win':hd.net<0?' lose':''),used);if(tl&&!merged)askAt(q,hd,tl,bx+w+fx*(k-1)+4,by+fy*(k-1)+h/2,asked)})
     }else{
-      const base=s[i].y-31*u,w=(n>1?25:37)*u,pitch=n>1?Math.min(14*u,(W/5-w-4)/(n-1)):0;
+      const side=n===1&&q.net==null&&!solo?33:0,base=s[i].y-31*u,w=(n>1?25:side?34:37)*u,pitch=n>1?Math.min(14*u,(W/5-w-4)/(n-1)):0;
       q.hands.forEach((hd,j)=>{const cs=hd.c.filter(c=>vis.has(c)),k=cs.length;if(!k)return;
-        const f=n>1?0:Math.min(14*u,(W/5-w-4)/Math.max(1,k-1)),fy=n>1?Math.min(8*u,40*u/k):0;
-        const bx=s[i].x-(w+pitch*(n-1)+f*(k-1))/2+pitch*j,by=base-w*1.417-fy*(k-1);
+        const f=n>1?0:Math.min((side?12:14)*u,(W/5-w-3-side)/Math.max(1,k-1)),fy=n>1?Math.min(8*u,40*u/k):0;
+        const bx=s[i].x-(w+pitch*(n-1)+f*(k-1)+side)/2+pitch*j,by=base-w*1.417-fy*(k-1);
         cs.forEach((c,m)=>put(c,bx+f*m,by+fy*m,w,40+j*8+m,true));
-        if(n===1&&q.net==null){label('h'+hd.id,s[i].x,by-25,isBJ(cs)?'BJ':sumTxt(cs),'',used);askAt(q,hd,s[i].x,base-1,true,asked)}});
+        if(n===1&&q.net==null){const tl=tell(q,hd),m=tl.length>1,x=bx+(w+f*(k-1))/2;label('h'+hd.id,m?s[i].x:x,by-(m?43:25),(m?tl+'\n':'')+(isBJ(cs)?'BJ':sumTxt(cs)),m?'tell':'',used);if(tl==='?')askAt(q,hd,tl,bx+w+f*(k-1)+2,by+w*.71,asked)}});
       const top=base-w*1.417-(n>1?Math.min(8*u,20*u)*2:0);
       if(n>1&&q.net==null)label('s'+i,s[i].x,top-25,n+' hands','',used);
       if(q.net!=null)label('n'+i,s[i].x,top-25,q.net?signed(q.net):'push',q.net>0?'win':q.net<0?'lose':'',used)}

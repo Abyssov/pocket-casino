@@ -34,10 +34,10 @@ img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:n
 <div id="app">
 <style>
 header{display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top,0px)) 14px 6px}
-header p{margin:0;flex:1;font:700 25px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums}header small{display:block;font:500 13px/1.3 Figtree,sans-serif}
+header p{margin:0;flex:1;font:700 25px/1 Figtree,sans-serif;font-variant-numeric:tabular-nums}header .ver{font-size:14px;margin-left:10px;white-space:nowrap}header small{display:block;font:500 13px/1.3 Figtree,sans-serif}
 header button{min-height:44px;padding:0 14px;border-radius:14px;background:#3a14201f}header [aria-pressed=true]{background:var(--ink);color:var(--cream)}
 </style>
-<header><p><small>Chips</small><span id="bank"></span></p><button id="snd">Sound</button><button id="info">Info</button></header>
+<header><p><small>Chips<span class="ver">Version 4</span></small><span id="bank"></span></p><button id="snd">Sound</button><button id="info">Info</button></header>
 <style>
 #stage{position:relative;overflow:hidden}
 #stage>div,#fx>*{position:absolute}
@@ -287,7 +287,7 @@ $('buy').onclick=()=>{const c=['#33507c','#b87708','#0f7f9c'],t=['Mouse Chase, G
 $('info').onclick=()=>{const s=S.st,row=k=>`<div>${img(k)}<span>5 pays ${fmt(E.PAY[k][2]*S.bet)}<br>4 pays ${fmt(E.PAY[k][1]*S.bet)}<br>3 pays ${fmt(E.PAY[k][0]*S.bet)}</span></div>`;
   dlg.innerHTML=`<h2>Speed</h2><button class="x lt" data-tb style="margin-top:0">${S.turbo?'Turbo is on':'Turbo is off'}</button><h2>Pays at bet ${fmt(S.bet)}</h2><p>Three or more matching symbols on neighboring reels from the left, in any row. Every combination pays.</p><div class="pt">${[...E.REG].reverse().map(row).join('')}<div>${img('wild')}<span>Wild, reels 2 to 4. Replaces everything except yarn and mice.</span></div></div>
 <h2>Bonuses</h2><ul><li>6 or more yarn balls: 6 free spins. Each ball starts a box.</li><li>3 mice: the Wheel. With a gold mouse the Super Wheel, with a diamond mouse the Ultra Wheel.</li><li>4 mice: a Minor prize and a wheel one step better. 5 mice: a Major prize and the Ultra Wheel. If one of them is diamond, you get two Ultra spins.</li><li>When the cat pounces on the machine, that spin is sure to land a bonus. It can happen by itself, or you can buy it.</li><li>In bonuses yarn turns boxes into scratchers, then castles. Some Ultra bonuses go on to palaces.</li><li>Yarn that lands on a finished building bounces to the best unfinished one nearby. When everything is finished it pays ${E.CFG.full} × bet.</li><li>3 or more yarn balls in one bonus spin add a spin.</li><li>At the end the cat knocks down every building and each hides a prize, a jackpot or another wheel.</li><li>A Mini, Minor or Major hidden in a castle or palace draws a multiplier: ×1 (${E.CFG.mul[0][1]}%), ×2 (${E.CFG.mul[1][1]}%) or ×3 (${E.CFG.mul[2][1]}%).</li><li>On six rows there are 7,776 ways, so each one pays ${Math.round(E.CFG.six*100)}% of the table.</li><li>Wheel slices match the real odds. The odds are still being tuned. The most you can win is ${fmt(E.CFG.cap)} × bet.</li><li>Tap the reels to skip an animation.</li></ul>
-<h2>Your stats</h2><p>${fmt(s.n)} spins, ${fmt(s.bonus)} bonuses, biggest win ${fmt(s.max)}. Returned so far: ${s.bet?Math.round(s.won/s.bet*100)+'%':'–'}.</p><p>Chips are for play only, no real money. Version 3.</p><button class="x" data-x>Close</button>`;dlg.showModal();dlg.scrollTop=0;q(dlg,'[data-tb]').onclick=e=>{S.turbo=!S.turbo;save();e.target.textContent=S.turbo?'Turbo is on':'Turbo is off'}};
+<h2>Your stats</h2><p>${fmt(s.n)} spins, ${fmt(s.bonus)} bonuses, biggest win ${fmt(s.max)}. Returned so far: ${s.bet?Math.round(s.won/s.bet*100)+'%':'–'}.</p><p>Chips are for play only, no real money.</p><button class="x" data-x>Close</button>`;dlg.showModal();dlg.scrollTop=0;q(dlg,'[data-tb]').onclick=e=>{S.turbo=!S.turbo;save();e.target.textContent=S.turbo?'Turbo is on':'Turbo is off'}};
 if(!BETS.includes(S.bet))S.bet=100;
 const START=['K','ora','wild','9','fish','gry','yarn','whi','Q','mouse','A','bone','J','yarn','10'];
 const boot=()=>{cols(START,3);sat=new Set([2]);seat();ui();bank();say('Three mice spin the wheel')};
